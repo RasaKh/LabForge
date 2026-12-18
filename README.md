@@ -2,7 +2,7 @@
 
 A workbench for clinical research. Search the literature, screen it, extract
 from it, hold your own data alongside it, run the statistics, draw the figures,
-and produce something a reviewer can re-run.
+and produce results a reviewer can re-run.
 
 ```bash
 pip install -r requirements.txt
@@ -11,7 +11,7 @@ python run.py            # http://127.0.0.1:5055
 
 ---
 
-## The problem it solves
+## Background
 
 A single study passes through six or seven programs. The search lives in a
 browser, the references in a reference manager, the screening in a spreadsheet,
@@ -38,9 +38,9 @@ paragraph is assembled from the ledger rather than from memory.
 
 ---
 
-## What it does
+## Features
 
-### Find the evidence
+### Literature search
 
 Live searches against PubMed, Europe PMC, OpenAlex, Crossref, ClinicalTrials.gov,
 bioRxiv and medRxiv, openFDA and UniProt, with fifteen more sources declared
@@ -50,26 +50,26 @@ across sources by DOI and by fuzzy title within year.
 Two things happen there that reference managers do not do. Every DOI is checked
 against Crossref's retraction register, so a retracted trial is flagged before
 it reaches your reference list. And every DOI is resolved through Unpaywall, so
-full-text screening is not a scavenger hunt.
+full text is easier to find for screening.
 
-### Screen it properly
+### Screening
 
 Keyboard-driven screening: `i` include, `e` exclude, `m` maybe, `s` skip, `u`
-undo, where undo genuinely deletes the judgement rather than stepping over it.
+undo, where undo deletes the judgment rather than stepping over it.
 
 Reviewers are stored identities rather than a name typed into a box, so
-decisions attach to a stable id and progress is tracked per person. **Blind
-mode** hides what the other reviewer decided, which is the only thing that
-makes screening twice worth the effort. Cohen's kappa and a conflict list come
+decisions attach to a stable id and progress is tracked per person. Blind
+mode hides what the other reviewer decided; without it, the second screening is
+not independent. Cohen's kappa and a conflict list come
 out of it, and conflicts are adjudicated with a recorded rationale that sits
 alongside the original votes rather than overwriting them.
 
-The PRISMA 2020 diagram is generated from that database. It cannot drift out of
-step with what you actually did, because it is counting what you actually did.
+The PRISMA 2020 diagram is generated from that database, so its counts always
+match the screening records.
 
-### Extract and appraise
+### Extraction and risk of bias
 
-Structured extraction forms for randomised, observational and diagnostic
+Structured extraction forms for randomized, observational and diagnostic
 accuracy designs. Risk of bias with RoB 2, ROBINS-I, Newcastle-Ottawa and
 QUADAS-2, judged per domain with the overall rating derived rather than
 guessed, and rendered as a traffic-light plot.
@@ -77,20 +77,29 @@ guessed, and rendered as a traffic-light plot.
 Extracted arm-level numbers convert straight into effect sizes and standard
 errors, on the log scale for ratio measures, ready for the meta-analysis.
 
-### Run the statistics
+### Statistics
 
-103 tests across 15 groups, 58 implemented. Two-group and factorial comparisons,
+103 tests across 15 groups, 62 implemented. Two-group and factorial comparisons,
 rank-based equivalents, post-hoc families, categorical and proportion measures,
 correlation and agreement, regression from linear through mixed-effects,
-survival, diagnostic accuracy, meta-analysis with heterogeneity and bias
+survival (Kaplan-Meier and Cox), diagnostic accuracy, meta-analysis with heterogeneity and bias
 diagnostics, causal and epidemiological methods, power in any direction, and
 bench assays including qPCR and ELISA curve fitting.
 
 Everything declared but not yet implemented appears in the interface, validates
-its inputs, and returns the exact function signature to write. The shape of the
-tool is complete even where the arithmetic is not.
+its inputs, and returns the exact function signature to write.
 
-### Refuse to run the wrong test
+The Analysis pane starts with a deterministic compatibility guide, so the
+researcher does not have to begin from a test name. The guide connects the reviewed
+variable dictionary to the role requirements already declared in the statistics
+registry: for example, a continuous outcome plus a two-level grouping variable can
+expose the compatible two-group methods, while a binary outcome can narrow the
+regression family. Selecting variables can prefill those roles. This is constraint
+matching. It does not infer the scientific question, causal
+structure, estimand, or the method that should be reported. The complete method
+library remains available as the manual/expert route.
+
+### Assumption checks
 
 Every test declares the assumptions it rests on. Those are checked against your
 actual data before anything runs, and shown as a row of lit indicators:
@@ -107,12 +116,12 @@ On a failure the tool names the test that does not need that assumption, and
 one setting decides whether it warns, blocks and offers the fallback, or
 switches automatically. The violation is recorded either way.
 
-Some of the calibration matters: Shapiro-Wilk is downgraded to a caution above
+Shapiro-Wilk is downgraded to a caution above
 n = 5000, because at that size it rejects departures too small to matter.
 Independence is stated rather than silently assumed, because no data frame can
 test it and it is the assumption most often violated in the literature.
 
-### Draw publication figures
+### Figures
 
 Figures are built from a result rather than from raw data, so the significance
 annotation cannot disagree with the statistics that produced it.
@@ -127,33 +136,35 @@ dpi, vector PDF, SVG and EPS with fonts embedded, Okabe-Ito and viridis
 palettes, and a greyscale check. Error bars always print which kind they are,
 because SD, SEM and 95% CI look alike and mean different things.
 
-### Report it
+### Reporting
 
 The methods paragraph is generated from the ledger: the tests actually
 executed, the corrections applied, how many assumption checks ran and how many
 failed, and the software versions. It is a draft, and it says so.
 
 Results sentences come out correctly formatted in APA or Vancouver. Table 1
-generates itself with the right test per variable type and standardised mean
+generates itself with the right test per variable type and standardized mean
 differences alongside. Seven reporting checklists are built in: CONSORT,
 STROBE, PRISMA, STARD, TRIPOD, ARRIVE and SPIRIT.
 
-The reproducibility bundle is a zip containing the manifest with the data hash
-and seed, every specification and result as JSON, the assumption checks, the
-figures, and generated Python and R that re-runs all of it. Someone with that
-zip and neither this tool nor your machine can reproduce the analysis.
+The reproducibility bundle is a zip containing the manifest with the data and
+dictionary hashes, recorded seeds and software versions, every specification
+and result as JSON, the assumption checks, the figures, and reviewer-facing
+Python/R snippets for supported methods. The immutable run JSON is the
+canonical record of what LabForge executed; emitted snippets may require the
+corresponding data-preparation variables before they can be run independently.
 
-### Tell you when you have run too many tests
+### Multiplicity audit
 
 Because every run is recorded, the tool knows how many tests have been run
 against a dataset and what that does to your alpha. After ten it starts saying
 so. The multiplicity audit shows the family-wise error rate implied by the
 count.
 
-This exists to be uncomfortable. Running one more test has never been cheaper,
-and the ledger is the only honest way to keep alpha meaning something.
+Running another test costs almost nothing, and without a count of how many
+were run, the reported alpha means little.
 
-### Explain itself
+### Handbook
 
 A built-in handbook, seventeen articles across five sections, covering the
 review workflow in the order the steps belong in, and the statistics: choosing
@@ -164,7 +175,7 @@ an article jump to the pane being described.
 
 ## Install
 
-Only `flask numpy pandas scipy matplotlib` are hard requirements. Everything
+`flask`, `numpy`, `pandas`, `scipy`, `matplotlib`, and `pyarrow` are hard requirements. Everything
 else is optional, and a test that needs a missing package is greyed out in the
 interface with the exact pip line shown, rather than failing at run time.
 
@@ -189,8 +200,8 @@ limit from 3 to 10 requests per second.
 
 | | Declared | Implemented |
 |---|---|---|
-| Statistical tests | 103 in 15 groups | 58 |
-| Figure types | 47 in 6 groups | 33 |
+| Statistical tests | 103 in 15 groups | 62 |
+| Figure types | 47 in 6 groups | 30 |
 | Literature and data sources | 25 in 5 groups | 10 |
 | Risk of bias instruments | 4 | 4 |
 | Reporting checklists | 7 | 7 |
@@ -198,15 +209,15 @@ limit from 3 to 10 requests per second.
 
 ---
 
-## How it is built
+## Architecture
 
 The browser never sends a command, a query or a line of code. It sends a
-**specification**: the id of a registry entry, plus values for the fields that
+specification: the id of a registry entry, plus values for the fields that
 entry declares. The server validates that specification against the same
 definitions the interface was generated from, then compiles and runs it.
 
-Which means the entire option surface exists in exactly one place. Adding a
-test is one dictionary and one function:
+So every option is defined in one place, and adding a
+test takes one dictionary and one function:
 
 ```python
 T("ancova", "ANCOVA", "Three or more groups",
@@ -270,3 +281,33 @@ labforge/
   overwriting the original votes
 
 ---
+
+## Design choices
+
+Error bars are always labeled in the figure. SEM bars are the shortest and
+the most popular, and they mean something different from SD.
+
+Kaplan-Meier y axes start at zero by default, because truncating them
+exaggerates separation.
+
+Predictive values carry a prevalence caveat, because they are properties of
+a test in a population, not properties of a test.
+
+Observed power is available but discouraged, with the reason attached: it
+is a deterministic function of the p value and adds nothing.
+
+Table 1 offers standardized mean differences, because baseline p values in
+a randomized trial test a hypothesis you already know is true.
+
+Every run is logged, including blocked ones, so trying eight tests and
+reporting the ninth leaves a record.
+
+Deleting is easy and never silent. Rows, filtered subsets and whole
+categories can all be cleared, but each says what it will remove and what will
+survive first. Removing a dataset asks whether the analyses go with it and
+defaults to keeping them, because the data going away should not erase the
+record that the work happened.
+
+## Version 0.2 architecture
+
+Version 0.2 adds immutable dataset/dictionary revisions, bound analysis attempts, durable job history, explicit project-scoped v1 APIs, verified backups, and auditable exports. See `ARCHITECTURE.md`, `MIGRATIONS.md`, `VALIDATION.md`, and `USER_GUIDE.md`.

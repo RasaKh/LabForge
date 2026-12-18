@@ -4,6 +4,7 @@ numpy>=1.26
 pandas>=2.0
 scipy>=1.11
 matplotlib>=3.8
+pyarrow>=14.0
 
 # Strongly recommended. Without these a large part of the test registry
 # stays greyed out: regression, mixed models, ANOVA family, survival.
@@ -22,4 +23,10 @@ rapidfuzz>=3.0       # faster, better fuzzy title matching for deduplication
 # Optional
 seaborn>=0.13
 umap-learn>=0.5
-pyarrow>=14.0        # parquet dataset storage
+
+# Added 2026-10-03. The unit runs gunicorn (run:create_app) rather than
+# `python run.py`, because Werkzeug's development server is not built for
+# concurrent requests. Declared explicitly: Hive rebuilds this environment from
+# this file, so an undeclared entry point would vanish on the next
+# `hive install` and take the service down with a bare "no such file".
+gunicorn>=23,<26

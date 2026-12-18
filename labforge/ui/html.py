@@ -5,17 +5,28 @@ the registries served at /api/bootstrap, so this file almost never changes.
 
 The topbar follows TubeForge: wordmark, then the tally lamp sized to the
 wordmark's cap height so a running job is visible from across the room, then
-mono readout chips for the things you need to see without looking for them.
+tight readout chips for the things you need to see without looking for them.
 """
 
-from .css import CSS
-from .js import JS
-
 SHELL = r"""<!doctype html>
-<html lang="en"><head>
+<html lang="en" data-theme="daylight" data-type="site"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LabForge</title>
-<style>__CSS__</style>
+<title>LabForge | Rasa Khosrofar, M.D.</title>
+<meta name="description" content="LabForge: a research workbench for literature searches, study screening, bias assessment and statistical analysis, with decisions and outputs kept together. Working demo.">
+<meta name="author" content="Rasa Khosrofar">
+<link rel="canonical" href="https://labforge.khosrofar.me/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LabForge">
+<meta property="og:description" content="LabForge: a research workbench for literature searches, study screening, bias assessment and statistical analysis, with decisions and outputs kept together. Working demo.">
+<meta property="og:url" content="https://labforge.khosrofar.me/">
+<meta property="og:site_name" content="Rasa Khosrofar, M.D.">
+<meta property="og:image" content="https://khosrofar.me/og/labforge.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LabForge research workbench">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://khosrofar.me/og/labforge.jpg">
+<link rel="stylesheet" href="/static/app.css">
 </head><body>
 <div id="app">
 
@@ -25,11 +36,19 @@ SHELL = r"""<!doctype html>
       <b>Lab<em>Forge</em></b>
       <span class="ver" id="version"></span>
     </div>
+    <button class="project-switch" id="project-switch" title="Active project. Everything you see is scoped to it.">
+      <span class="project-dot"></span>
+      <span id="project-name">no project</span>
+      <span class="project-caret">&#9662;</span>
+    </button>
     <div class="topbar-path" id="ds-chip" title="Active dataset">no dataset</div>
     <div class="topbar-path" id="runs-chip" title="Runs in the provenance ledger">0 runs</div>
     <div class="spacer"></div>
+    <a class="back-link" href="https://dr.khosrofar.me" title="Back to dr.khosrofar.me">
+      <span class="back-arrow">&larr;</span> Back to portfolio
+    </a>
     <div class="topbar-path eosin" id="alpha-chip" title="Significance threshold"></div>
-    <button class="topbar-btn" id="adv-toggle" title="Show advanced parameters">advanced</button>
+    <button class="topbar-btn" id="theme-toggle" title="Daylight with the site typeface, or bench with instrument. Mix the two in Settings.">theme</button>
     <div class="topbar-path" id="dep-chip" title="Optional package status"></div>
   </div>
 
@@ -47,14 +66,14 @@ SHELL = r"""<!doctype html>
     <span class="spacer"></span>
     <span id="dock-jobs"></span>
     <a id="dock-clear">clear finished</a>
-    <kbd>1</kbd><kbd>9</kbd>
+    <kbd>1</kbd><span>–</span><kbd>0</kbd>
   </div>
 
 </div>
-<script>__JS__</script>
+<script src="/static/app.js"></script>
 </body></html>
 """
 
 
 def page():
-    return SHELL.replace("__CSS__", CSS).replace("__JS__", JS)
+    return SHELL
